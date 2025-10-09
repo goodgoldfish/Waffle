@@ -1,7 +1,7 @@
 $(document).ready(function () {
     // 優先從 localStorage 讀取資料
     const obj_arr = get_array();
-    const first_page = 3;
+    const first_page = 1;
     var csslink = $('link[rel=stylesheet]').attr('href');
 	
     // Check if the current page is a setting page, and initialize the jsonInput textarea
@@ -20,8 +20,6 @@ $(document).ready(function () {
     // 如果沒有讀取到資料，則不繼續執行後續呈現頁面的動作
     if (obj_arr) {
     
-       // 這裡開始是原本的頁面呈現邏輯
-       
        obj_arr.class_list.sort((m,n) => m.sort-n.sort).forEach(function(eachClass){
            //tab area
            $(`<input type="radio" name="panel-radio" id="${eachClass.id}" class="panel-control" ${eachClass.id == first_page ? "checked":""}>`)
@@ -46,8 +44,7 @@ $(document).ready(function () {
            obj_arr.page_list.filter(x => x.display && x.class == eachClass.id ).sort((m,n) => m.index-n.index).forEach(function(eachPage){
                
                let tr_page = $(`<tr page="${eachPage.Title}"></tr>`);
-               
-               //ACTi3.0 URL格式特殊例外處理
+			   
                //hightlight可選多個css class，空格區分
                if(!eachPage.Title){
                    $(`<td><p>${eachClass.id}-${eachPage.index}請輸入文本</p></td>`)
@@ -210,7 +207,6 @@ function icecream(_target){
     }
 }
 
-// 修改後的 get_array 函數，僅從 localStorage 讀取
 function get_array(){
     const storedData = localStorage.getItem('pageConfig');
     if (storedData) {
