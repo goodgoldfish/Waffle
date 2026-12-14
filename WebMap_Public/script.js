@@ -186,15 +186,33 @@ function changeStyle(sheet) {
     }
 }
 
-function IamTray(){
-    if($('.fruit-list > *').css('display') === 'none'){
-        $('.fruit-list > *').show();
-        $('.fruit-list img:last').attr('src','./img/open-store.svg');
-    }
-    else {
-        $('.fruit-list > *').hide();
-        $('.fruit-list img:last').show();
-        $('.fruit-list img:last').attr('src','./img/closed-store.svg');
+async function IamTray(){
+    const tray = document.querySelector('.fruit-list > img[name="Tray"]');
+    if (tray.dataset.animating === 'true') return;
+
+    tray.dataset.animating = 'true';
+    let flip;
+    try {
+        // 點按後完整播放，轉到側面再換圖。
+        flip = tray.animate([
+            { transform: 'perspective(400px) rotateY(0deg)' },
+            { transform: 'perspective(400px) rotateY(90deg)' }
+        ], { duration: 250, easing: 'ease-in', fill: 'forwards' });
+        await flip.finished;
+
+        const opening = tray.getAttribute('src') === './img/closed-store.svg';
+        $('.fruit-list > :not([name="Tray"])').toggle(opening);
+        tray.setAttribute('src', opening ? './img/open-store.svg' : './img/closed-store.svg');
+
+        flip.cancel();
+        flip = tray.animate([
+            { transform: 'perspective(400px) rotateY(-90deg)' },
+            { transform: 'perspective(400px) rotateY(0deg)' }
+        ], { duration: 250, easing: 'ease-out', fill: 'forwards' });
+        await flip.finished;
+    } finally {
+        if (flip) flip.cancel();
+        delete tray.dataset.animating;
     }
 }
 
